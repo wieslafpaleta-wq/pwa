@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#E8B923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fragments">
+<title>Fragments — Rytuał Nauki</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --banana: #E8B923;
+  --banana-deep: #C99A12;
+  --banana-pale: #F5D876;
+  --ink: #1A1508;
+  --ink-soft: #2E2611;
+  --paper: #FFF8E4;
+  --stone: #8A8378;
+  --stone-dark: #4A453E;
+  --ok-green: #1F8A70;
+  --radius: 18px;
+  --shadow-hard: 4px 4px 0 var(--ink);
+}
+*{ box-sizing: border-box; }
+html,body{
+  margin:0; padding:0;
+  background: var(--banana);
+  color: var(--ink);
+  font-family: 'Space Grotesk', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+body{
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 40px;
+}
+h1,h2,h3, .display{
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+button{
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+::selection{ background: var(--ink); color: var(--banana); }
+
+/* ---- Textured background (subtle noise via layered radial dots) ---- */
+body::before{
+  content:"";
+  position: fixed; inset:0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(26,21,8,0.05) 1px, transparent 0);
+  background-size: 18px 18px;
+  z-index: 0;
+}
+
+.app{
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---- Header ---- */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  padding: 18px 4px 10px;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.brand-mark{
+  width: 30px; height:30px;
+  background: var(--ink);
+  clip-path: polygon(20% 5%, 75% 0%, 100% 40%, 85% 75%, 70% 100%, 15% 90%, 0% 45%);
+  display:inline-block;
+}
+.brand-title{
+  font-size: 22px;
+  font-weight: 700;
+  margin:0;
+}
+.topbar-actions{
+  display:flex;
+  gap: 6px;
+}
+.icon-btn{
+  width: 40px; height:40px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--banana);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 17px;
+  border: 2px solid var(--ink);
+  transition: transform 0.12s ease;
+}
+.icon-btn:active{ transform: scale(0.9); }
+.icon-btn--ghost{
+  background: transparent;
+  color: var(--ink);
+}
+.badge{
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--ink);
+  color: var(--banana);
+  font-size: 10px;
+  font-weight: 700;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+}
+.icon-btn-wrap{ position: relative; }
+
+/* ---- Week nav ---- */
+.week-nav{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  margin: 8px 0 18px;
+  gap: 8px;
+}
+.week-nav-btn{
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: rgba(26,21,8,0.08);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.week-nav-btn:active{ background: rgba(26,21,8,0.18); }
+#week-range{
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  flex: 1;
+}
+.today-btn{
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--banana);
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* ---- Puzzle card ---- */
+.puzzle-card{
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+  padding: 16px;
+  margin-bottom: 22px;
+}
+.puzzle-card-head{
+  display:flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+#theme-name{
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+#progress-text{
+  font-size: 12px;
+  color: var(--stone-dark);
+  font-weight: 500;
+}
+#puzzle-grid{
+  display: grid;
+  gap: 3px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+}
+.tile{
+  position: relative;
+  overflow: hidden;
+  background: var(--stone);
+  aspect-ratio: 1;
+  animation: tile-in 0.3s ease backwards;
+}
+.tile svg{ display:block; width:100%; height:100%; }
+.tile--revealed{
+  animation: tile-reveal 0.5s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes tile-reveal{
+  0%{ filter: grayscale(1) brightness(0.7); transform: scale(0.85); }
+  55%{ filter: grayscale(0.2) brightness(1.08); transform: scale(1.04); }
+  100%{ filter: grayscale(0) brightness(1); transform: scale(1); }
+}
+@keyframes tile-in{
+  from{ opacity: 0; }
+  to{ opacity: 1; }
+}
+
+/* ---- Day list ---- */
+.section-label{
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin: 4px 0 10px 4px;
+  opacity: 0.65;
+}
+.day-block{
+  margin-bottom: 16px;
+}
+.day-heading{
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px 4px;
+  color: var(--ink-soft);
+}
+.day-block--today .day-heading{
+  color: var(--ink);
+}
+.day-block--today .day-heading::after{
+  content: " ●";
+  color: #C93B2E;
+}
+.activity-row{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-left: 6px solid var(--accent, var(--ink));
+  transition: transform 0.1s ease, opacity 0.2s ease;
+  user-select: none;
+}
+.activity-row:active{ transform: scale(0.98); }
+.activity-row--done{
+  opacity: 0.55;
+}
+.activity-row--done .activity-name{
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.checkbox{
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--paper);
+}
+.activity-row--done .checkbox{
+  background: var(--ok-green);
+  color: var(--paper);
+  border-color: var(--ok-green);
+}
+.activity-info{ flex:1; min-width: 0; }
+.activity-name{
+  font-weight: 700;
+  font-size: 14.5px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap: wrap;
+}
+.activity-sub{
+  font-size: 12px;
+  color: var(--stone-dark);
+  margin-top: 1px;
+}
+.moved-badge{
+  font-size: 9px;
+  font-weight: 700;
+  background: rgba(26,21,8,0.1);
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mini-btn{
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--banana);
+  padding: 7px 10px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* ---- Hint ---- */
+.hint{
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  opacity: 0.6;
+  text-align: center;
+  margin: 18px 0 4px;
+  line-height: 1.5;
+}
+
+/* ---- Modals ---- */
+.modal-overlay{
+  position: fixed; inset:0;
+  background: rgba(26,21,8,0.6);
+  backdrop-filter: blur(3px);
+  display:flex; align-items:flex-end;
+  justify-content:center;
+  opacity:0; pointer-events:none;
+  transition: opacity 0.25s ease;
+  z-index: 50;
+}
+.modal-overlay.open{ opacity:1; pointer-events:auto; }
+.modal-sheet{
+  background: var(--banana);
+  border: 3px solid var(--ink);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px 18px 32px;
+  transform: translateY(30px);
+  transition: transform 0.3s cubic-bezier(.2,.9,.3,1);
+}
+.modal-overlay.open .modal-sheet{ transform: translateY(0); }
+.modal-head{
+  display:flex; justify-content: space-between; align-items:center;
+  margin-bottom: 16px;
+}
+.modal-head h2{ margin:0; font-size: 20px; }
+
+.collection-grid{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.collection-card{
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.collection-thumb{
+  aspect-ratio: 1;
+  overflow:hidden;
+}
+.collection-thumb svg{ display:block; width:100%; height:100%; }
+.collection-label{
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 8px 10px 2px;
+}
+.collection-date{
+  font-size: 10.5px;
+  color: var(--stone-dark);
+  padding: 0 10px 10px;
+}
+.empty-state{
+  text-align:center;
+  font-size: 13px;
+  color: var(--ink-soft);
+  opacity: 0.7;
+  padding: 30px 10px;
+  line-height: 1.6;
+}
+
+/* ---- Celebration ---- */
+#modal-celebration .modal-sheet{
+  text-align: center;
+  padding-top: 28px;
+}
+.celebration-image{
+  width: 60%;
+  margin: 10px auto 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-hard);
+}
+.celebration-image svg{ display:block; width:100%; }
+#celebration-title{
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.celebration-sub{
+  font-size: 13px;
+  color: var(--ink-soft);
+  opacity: 0.75;
+  margin-bottom: 22px;
+}
+.btn-primary{
+  background: var(--ink);
+  color: var(--banana);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 13px 26px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+}
+.btn-primary:active{ transform: scale(0.97); }
+
+/* ---- Confetti ---- */
+#confetti-layer{
+  position: fixed; inset:0;
+  pointer-events:none;
+  z-index: 60;
+  overflow: hidden;
+}
+.confetti-piece{
+  position: absolute;
+  top: 30%;
+  width: 8px; height: 14px;
+  animation: confetti-fall 1.6s ease-out forwards;
+}
+@keyframes confetti-fall{
+  0%{ transform: translate(0,0) rotate(0deg); opacity: 1; }
+  100%{ transform: translate(var(--dx), 420px) rotate(var(--rot)); opacity: 0; }
+}
+
+/* ---- Footer ---- */
+.footer-note{
+  text-align:center;
+  font-size: 11px;
+  opacity: 0.45;
+  margin-top: 28px;
+  padding-bottom: 10px;
+}
+
+@media (min-width: 400px){
+  .brand-title{ font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <h1 class="brand-title">Fragments</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn icon-btn--ghost" id="btn-sound" title="Dźwięk">🔊</button>
+      <div class="icon-btn-wrap">
+        <button class="icon-btn" id="btn-collection" title="Kolekcja">🗺️</button>
+        <span class="badge" id="collection-count">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-nav">
+    <button class="week-nav-btn" id="btn-prev">‹</button>
+    <div id="week-range">—</div>
+    <button class="week-nav-btn" id="btn-next">›</button>
+    <button class="today-btn" id="btn-today">Dziś</button>
+  </div>
+
+  <div class="puzzle-card">
+    <div class="puzzle-card-head">
+      <div id="theme-name">? ? ?</div>
+      <div id="progress-text">0 / 0</div>
+    </div>
+    <div id="puzzle-grid"></div>
+  </div>
+
+  <div class="section-label">Twój tydzień</div>
+  <div id="tile-list"></div>
+
+  <p class="hint">Kalistenika w piątek: przycisk „→ Sob" przenosi ją na sobotę.<br>
+  Skakanka: przytrzymaj wiersz, aby świadomie pominąć ten dzień.</p>
+
+  <p class="footer-note">Chaque fragment compte. 🐝</p>
+</div>
+
+<!-- Modal: kolekcja -->
+<div class="modal-overlay" id="modal-collection">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2>Twoja kolekcja</h2>
+      <button class="icon-btn" id="btn-close-collection">✕</button>
+    </div>
+    <div class="collection-grid" id="collection-grid"></div>
+  </div>
+</div>
+
+<!-- Modal: celebracja ukończenia tygodnia -->
+<div class="modal-overlay" id="modal-celebration">
+  <div class="modal-sheet">
+    <div class="celebration-image" id="celebration-image"></div>
+    <h2 id="celebration-title">—</h2>
+    <p class="celebration-sub">Cały obraz odkryty. Dodano do kolekcji.</p>
+    <button class="btn-primary" id="btn-close-celebration">Świetnie!</button>
+  </div>
+</div>
+
+<div id="confetti-layer"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
